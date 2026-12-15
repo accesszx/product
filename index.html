@@ -125,7 +125,7 @@
   /* 点击放大 */
   .lightbox{
     display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);
-    z-index:99;justify-content:center;align-items:center;flex-direction:column;
+    z-index:300;justify-content:center;align-items:center;flex-direction:column;
   }
   .lightbox.show{display:flex;}
   .lightbox img{max-width:94%;max-height:82%;border-radius:8px;}
@@ -183,6 +183,40 @@
   .oi-name{font-size:14.5px;font-weight:600;line-height:1.4;}
   .oi-sub{font-size:12px;color:var(--sub);line-height:1.5;}
   .oi-price{color:var(--price);font-weight:600;}
+  /* 订单里的商品名称：可点击，点开看图片与参数 */
+  .oi-name-link{
+    color:var(--main);cursor:pointer;border:none;background:none;padding:0;
+    font:inherit;font-weight:700;font-size:14.5px;text-align:left;font-family:inherit;
+    border-bottom:1px dashed var(--main-light);line-height:1.35;
+  }
+  .oi-name-link:hover{color:var(--main-light);}
+  .oi-view{
+    display:inline-block;margin-left:7px;font-size:11.5px;font-weight:600;
+    color:var(--main);background:#eaf2fa;border:1px solid #cfe1f2;
+    border-radius:10px;padding:0 7px;vertical-align:1px;white-space:nowrap;
+  }
+  /* ============ 商品详情弹层 ============ */
+  .modal.detail{z-index:130;}
+  .detail-hero{
+    background:#f6f8fa;border:1px solid var(--line);border-radius:10px;
+    text-align:center;padding:8px;
+  }
+  .detail-hero img{
+    max-width:100%;max-height:320px;border-radius:8px;cursor:zoom-in;display:inline-block;
+  }
+  .detail-hero .hint{font-size:12px;color:var(--sub);margin-top:6px;}
+  .detail-head-line{padding:14px 2px 2px;}
+  .detail-name{font-size:17.5px;font-weight:700;line-height:1.4;}
+  .detail-code{font-size:13px;color:var(--sub);margin-top:3px;}
+  .param{border-top:1px solid var(--line);margin-top:12px;}
+  .param-row{display:flex;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;}
+  .param-row .k{width:80px;flex-shrink:0;color:var(--sub);}
+  .param-row .v{flex:1;min-width:0;color:#222;line-height:1.65;word-break:break-word;}
+  .param-row .v.strong{color:var(--price);font-weight:700;font-size:16px;}
+  .detail-warn{
+    margin-top:12px;background:#fff8e6;border:1px solid #f6e2b0;color:#8a6100;
+    font-size:12.5px;border-radius:8px;padding:8px 11px;line-height:1.6;
+  }
   .stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-shrink:0;}
   .stepper button{
     width:36px;height:36px;border:none;background:#f4f6f9;font-size:18px;
@@ -208,6 +242,7 @@
   }
   .form input:focus,.form textarea:focus{border-color:var(--main-light);background:#fff;}
   .form textarea{resize:vertical;min-height:56px;}
+  .form-tip{margin:6px 2px 0;font-size:12px;color:var(--sub);line-height:1.5;}
   .modal-foot{
     padding:12px 18px 14px;border-top:1px solid var(--line);
     display:flex;gap:9px;flex-wrap:wrap;
@@ -254,6 +289,9 @@
     .btn{min-width:calc(50% - 5px);}
     .cartbar-inner{border-radius:12px;padding:9px 12px;}
     .cart-open{padding:10px 16px;font-size:14px;}
+    .param-row .k{width:68px;}
+    .detail-hero img{max-height:230px;}
+    .modal.detail .modal-foot{padding:12px 16px 14px;}
   }
 </style>
 </head>
@@ -279,7 +317,7 @@ var CSV_FILE = "products.csv";
 /* ==========================================================
    ③ 客户下单说明（显示在订单弹层顶部，可自行改写）
    ========================================================== */
-var ORDER_TIP = "选好数量后，点下方「导出 Excel 订单表」把文件用微信发给我；或点「复制订单信息」直接把文字粘贴到微信发送。";
+var ORDER_TIP = "选好数量后，点下方「导出 Excel 订单表」把文件用微信发给我；或点「复制订单链接」，把链接发给我即可打开查看。";
 
 /* ==========================================================
    ④ CSV 表头中文名 -> 程序字段（Excel 里列名照下面任一种写都能认）
@@ -365,16 +403,30 @@ var HEADER_MAP = {
       <div class="form">
         <input id="custName" type="text" placeholder="您的称呼 / 单位（选填，方便我核对）">
         <input id="custPhone" type="text" inputmode="tel" placeholder="联系电话（选填）">
+        <p class="form-tip" id="formRememberTip" style="display:none;">已记住您的单位和电话，下次打开自动带出（仅保存在本机，换设备或清除缓存需重填）。</p>
         <textarea id="custNote" placeholder="备注（选填，如送货地址、开票要求、期望到货时间）"></textarea>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn primary" id="btnExcel" type="button">📊 导出 Excel 订单表</button>
-      <button class="btn" id="btnCopyText" type="button">📋 复制订单信息</button>
       <button class="btn" id="btnCopyLink" type="button">🔗 复制订单链接</button>
       <button class="btn danger" id="btnClear" type="button">清空订单</button>
     </div>
     <div class="modal-tip" id="modalTip"></div>
+  </div>
+</div>
+
+<!-- 商品详情弹层（在订单里点商品名称打开，看图片与参数） -->
+<div class="modal detail" id="detailModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>商品详情</h3>
+      <button class="modal-close" id="detailClose" type="button">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-foot">
+      <button class="btn primary" id="detailBack" type="button">返回我的订单</button>
+    </div>
   </div>
 </div>
 
@@ -514,7 +566,7 @@ function addToCart(p, n){
   else {
     cart.push({
       key:k, code:p.code || '', name:p.name || '', spec:p.spec || '',
-      price:priceNum(p), unit:p.unit || '件', qty:n
+      price:priceNum(p), unit:p.unit || '件', qty:n, img:p.img || ''
     });
   }
   saveCart(); syncAll();
@@ -564,6 +616,102 @@ function syncAll(){
   renderOrderList();
 }
 
+/* ---------- 按订单项在当前商品数据里找到对应商品（用于详情展示） ---------- */
+function findProduct(it){
+  if (!it) return null;
+  var byKey = null, i;
+  for (i = 0; i < PRODUCTS.length; i++){
+    if (it.code && PRODUCTS[i].code === it.code) return PRODUCTS[i];
+    if (!byKey && keyOf(PRODUCTS[i]) === it.key) byKey = PRODUCTS[i];
+  }
+  return byKey;
+}
+
+/* ---------- 商品详情弹层：图片 + 参数 ---------- */
+function detailRow(box, k, v, strong){
+  if (v === undefined || v === null || v === '') return;
+  var row = document.createElement('div');
+  row.className = 'param-row';
+  var kk = document.createElement('div');
+  kk.className = 'k'; kk.textContent = k;
+  var vv = document.createElement('div');
+  vv.className = 'v' + (strong ? ' strong' : '');
+  vv.textContent = v;
+  row.appendChild(kk); row.appendChild(vv);
+  box.appendChild(row);
+}
+function openDetail(it){
+  var p = findProduct(it);
+  var box = document.getElementById('detailBody');
+  box.innerHTML = '';
+
+  var name = (p && p.name) || it.name || '';
+  var code = (p && p.code) || it.code || '';
+  var unit = (p && p.unit) || it.unit || '件';
+  var img  = (p && p.img) || it.img || '';
+  var priceTxt;
+  if (p && p.price) priceTxt = '¥' + p.price + ' / ' + unit;
+  else if (it.price) priceTxt = '¥' + money(it.price) + ' / ' + unit;
+  else priceTxt = '面议';
+
+  /* 图片：点击可放大查看 */
+  var hero = document.createElement('div');
+  hero.className = 'detail-hero';
+  var im = document.createElement('img');
+  im.alt = name;
+  if (img){
+    im.src = img;
+    im.onerror = function(){ this.onerror = null; this.src = placeholder(code || '商品'); };
+  } else {
+    im.src = placeholder(code || '商品');
+  }
+  im.onclick = function(){
+    document.getElementById('lbImg').src = this.src;
+    document.getElementById('lbCap').textContent = (code ? code + ' ｜ ' : '') + name;
+    document.getElementById('lightbox').classList.add('show');
+  };
+  hero.appendChild(im);
+  var hint = document.createElement('div');
+  hint.className = 'hint'; hint.textContent = '点图片可放大查看';
+  hero.appendChild(hint);
+  box.appendChild(hero);
+
+  var hl = document.createElement('div');
+  hl.className = 'detail-head-line';
+  var n = document.createElement('div');
+  n.className = 'detail-name'; n.textContent = name;
+  hl.appendChild(n);
+  if (code){
+    var c = document.createElement('div');
+    c.className = 'detail-code'; c.textContent = '商品编号：' + code;
+    hl.appendChild(c);
+  }
+  box.appendChild(hl);
+
+  var params = document.createElement('div');
+  params.className = 'param';
+  detailRow(params, '规格', (p && p.spec) || it.spec || '');
+  detailRow(params, '分类', p ? p.category : '');
+  detailRow(params, '简介', p ? p.desc : '');
+  detailRow(params, '参考价', priceTxt, true);
+  detailRow(params, '原价', p ? (p.oldPrice ? '¥' + p.oldPrice : '') : '');
+  detailRow(params, '角标', p ? p.tag : '');
+  detailRow(params, '本次下单', it.qty + ' ' + unit);
+  box.appendChild(params);
+
+  if (!p){
+    var w = document.createElement('div');
+    w.className = 'detail-warn';
+    w.textContent = '该商品当前不在展示目录中（可能已下架或改名），以上为下单时记录的信息，请与客服确认。';
+    box.appendChild(w);
+  }
+
+  document.getElementById('detailModal').classList.add('show');
+}
+function closeDetail(){
+  document.getElementById('detailModal').classList.remove('show');
+}
+
 /* ---------- 订单明细 DOM ---------- */
 function renderOrderList(){
   var box = document.getElementById('orderList');
@@ -579,7 +727,22 @@ function renderOrderList(){
     main.className = 'oi-main';
     var nm = document.createElement('div');
     nm.className = 'oi-name';
-    nm.textContent = it.name;
+    var nmLink = document.createElement('span');
+    nmLink.className = 'oi-name-link';
+    nmLink.setAttribute('role', 'button');
+    nmLink.setAttribute('tabindex', '0');
+    nmLink.title = '点击查看图片与参数';
+    nmLink.textContent = it.name;
+    nmLink.onclick = function(){ openDetail(it); };
+    nmLink.onkeydown = function(e){
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDetail(it); }
+    };
+    var nmTag = document.createElement('span');
+    nmTag.className = 'oi-view';
+    nmTag.textContent = '图片 / 参数';
+    nmTag.onclick = function(){ openDetail(it); };
+    nm.appendChild(nmLink);
+    nm.appendChild(nmTag);
     var sub = document.createElement('div');
     sub.className = 'oi-sub';
     sub.textContent = (it.code ? '编号 ' + it.code + '　' : '') + (it.spec || '')
@@ -904,7 +1067,7 @@ function makeOrderLink(){
   var c = custInfo();
   var payload = {
     n: c.name, p: c.phone, r: c.note, t: nowStamp(),
-    i: cart.map(function(it){ return { k: it.key, c: it.code, m: it.name, s: it.spec, u: it.unit, v: it.price, q: it.qty }; })
+    i: cart.map(function(it){ return { k: it.key, c: it.code, m: it.name, s: it.spec, u: it.unit, v: it.price, q: it.qty, g: it.img || '' }; })
   };
   var hash = encOrder(payload);
   if (!hash) return '';
@@ -917,11 +1080,16 @@ document.getElementById('modalClose').addEventListener('click', closeOrder);
 document.getElementById('orderModal').addEventListener('click', function(e){
   if (e.target === this) closeOrder();
 });
-document.getElementById('btnExcel').addEventListener('click', exportExcel);
-document.getElementById('btnCopyText').addEventListener('click', function(){
-  if (!cart.length){ toast('还没有选择商品'); return; }
-  copyText(orderText({ cust: custInfo() }), '订单信息已复制，粘贴到微信发给我即可');
+document.getElementById('detailClose').addEventListener('click', closeDetail);
+document.getElementById('detailBack').addEventListener('click', closeDetail);
+document.getElementById('detailModal').addEventListener('click', function(e){
+  if (e.target === this) closeDetail();
 });
+document.addEventListener('keydown', function(e){
+  var d = document.getElementById('detailModal');
+  if (e.key === 'Escape' && d.classList.contains('show')) closeDetail();
+});
+document.getElementById('btnExcel').addEventListener('click', exportExcel);
 document.getElementById('btnCopyLink').addEventListener('click', function(){
   if (!cart.length){ toast('还没有选择商品'); return; }
   var link = makeOrderLink();
@@ -934,12 +1102,26 @@ document.getElementById('btnClear').addEventListener('click', function(){
     cart = []; saveCart(); syncAll();
   }
 });
-/* 客户信息变化时保存 */
+/* 客户信息保存：单位、电话长期记住；备注仅本次标签有效 */
+function persistCustField(id, value){
+  var remember = (id === 'custName' || id === 'custPhone');
+  try {
+    if (remember) localStorage.setItem(CART_KEY + '_keep_' + id, value);
+    else sessionStorage.setItem(CART_KEY + '_cust_' + id, value);
+  } catch(e){}
+  if (remember) refreshRememberTip();
+}
+function refreshRememberTip(){
+  var tip = document.getElementById('formRememberTip');
+  if (!tip) return;
+  var n = (document.getElementById('custName').value || '').trim();
+  var p = (document.getElementById('custPhone').value || '').trim();
+  tip.style.display = (n || p) ? 'block' : 'none';
+}
 ['custName','custPhone','custNote'].forEach(function(id){
   var el = document.getElementById(id);
-  el.addEventListener('change', function(){
-    try { sessionStorage.setItem(CART_KEY + '_cust_' + id, el.value); } catch(e){}
-  });
+  el.addEventListener('input', function(){ persistCustField(id, el.value); });
+  el.addEventListener('change', function(){ persistCustField(id, el.value); });
 });
 
 /* ---------- 生成一张商品卡片 ---------- */
@@ -1153,7 +1335,8 @@ function restoreFromHash(){
 
   cart = data.i.map(function(x){
     return { key: x.k || ('n:' + x.m), code: x.c || '', name: x.m || '',
-      spec: x.s || '', unit: x.u || '件', price: Number(x.v) || 0, qty: Number(x.q) || 1 };
+      spec: x.s || '', unit: x.u || '件', price: Number(x.v) || 0, qty: Number(x.q) || 1,
+      img: x.g || '' };
   });
   saveCart();
   document.getElementById('custName').value = data.n || '';
@@ -1173,14 +1356,21 @@ function restoreFromHash(){
   document.getElementById('pageFooter').textContent = PAGE.footer;
   document.getElementById('orderHint').textContent = ORDER_TIP;
 
-  /* 恢复上次未提交的订单与客户信息（仅本次浏览器标签有效） */
+  /* 恢复未提交订单；单位、电话长期记住，备注仅本次标签有效 */
   loadCart();
-  ['custName','custPhone','custNote'].forEach(function(id){
+  ['custName','custPhone'].forEach(function(id){
     try {
-      var v = sessionStorage.getItem(CART_KEY + '_cust_' + id);
+      var v = localStorage.getItem(CART_KEY + '_keep_' + id);
       if (v) document.getElementById(id).value = v;
     } catch(e){}
   });
+  (function(){
+    try {
+      var v = sessionStorage.getItem(CART_KEY + '_cust_custNote');
+      if (v) document.getElementById('custNote').value = v;
+    } catch(e){}
+  })();
+  refreshRememberTip();
   syncAll();
 
   fetch(CSV_FILE + '?t=' + Date.now(), {cache:'no-store'})
