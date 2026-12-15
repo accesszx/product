@@ -4,18 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>商品展示与报价</title>
-<!-- 每次修改 products.js 后，把下面 ?v= 后面的数字加 1（例如 v=2），客户刷新就能看到最新价格 -->
-<script src="products.js?v=1"></script>
+<!-- 每次修改 products.js 后，把下面 ?v= 后面的数字加 1（例如 v=3），客户刷新就能看到最新内容 -->
+<script src="products.js?v=2"></script>
 <style>
   :root{
     --main:#0f4c81;        /* 主色：深蓝 */
     --main-light:#2d7cb8;
     --price:#d93025;       /* 报价红 */
+    --promo:#e8453c;       /* 促销红 */
+    --hot:#f0a020;         /* 爆款橙 */
     --bg:#f4f6f9;
     --card:#ffffff;
     --text:#222;
     --sub:#777;
     --line:#e8eaed;
+    --side-w:208px;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
   body{
@@ -25,23 +28,49 @@
   /* 顶部横幅 */
   .hero{
     background:linear-gradient(135deg,var(--main),var(--main-light));
-    color:#fff;padding:34px 18px 30px;text-align:center;
+    color:#fff;padding:30px 18px 26px;text-align:center;
   }
-  .hero h1{font-size:30px;letter-spacing:2px;margin-bottom:8px;}
-  .hero p{font-size:15px;opacity:.92;}
-  /* 搜索框 */
-  .toolbar{max-width:1180px;margin:18px auto 0;padding:0 16px;text-align:center;}
+  .hero h1{font-size:28px;letter-spacing:2px;margin-bottom:6px;}
+  .hero p{font-size:14px;opacity:.92;}
+  /* 整体布局：左侧分类 + 右侧内容 */
+  .layout{max-width:1280px;margin:0 auto;display:flex;align-items:flex-start;padding:18px 14px 40px;gap:16px;}
+  /* 左侧分类栏 */
+  .sidebar{
+    width:var(--side-w);flex-shrink:0;position:sticky;top:14px;
+    background:var(--card);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);
+    padding:10px;max-height:calc(100vh - 28px);overflow:auto;
+  }
+  .side-title{font-size:13px;color:var(--sub);padding:8px 10px 4px;letter-spacing:1px;}
+  .side-item{
+    display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+    padding:9px 10px;border:none;background:none;border-radius:8px;
+    font-size:14.5px;color:#333;cursor:pointer;
+  }
+  .side-item:hover{background:#f0f5fa;}
+  .side-item.active{background:var(--main);color:#fff;font-weight:600;}
+  .side-item .ico{font-size:16px;width:20px;text-align:center;}
+  .side-item .cnt{margin-left:auto;font-size:12px;color:#aab;}
+  .side-item.active .cnt{color:#dce8f5;}
+  .side-sep{height:1px;background:var(--line);margin:8px 6px;}
+  /* 右侧主内容 */
+  .content{flex:1;min-width:0;}
+  .toolbar{margin-bottom:14px;}
   .toolbar input{
-    width:100%;max-width:420px;padding:11px 16px;font-size:15px;
-    border:1px solid var(--line);border-radius:24px;outline:none;
+    width:100%;padding:11px 16px;font-size:15px;
+    border:1px solid var(--line);border-radius:24px;outline:none;background:#fff;
   }
   .toolbar input:focus{border-color:var(--main-light);}
-  /* 商品网格：平板自动 2~3 列，手机 1 列 */
-  .grid{
-    max-width:1180px;margin:20px auto 40px;padding:0 16px;
-    display:grid;gap:18px;
-    grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
-  }
+  /* 区块标题 */
+  .section{margin-bottom:30px;}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:6px 2px 14px;}
+  .sec-head .bar{width:5px;height:22px;border-radius:3px;background:var(--main);}
+  .sec-head.promo .bar{background:var(--promo);}
+  .sec-head.hot .bar{background:var(--hot);}
+  .sec-head h2{font-size:20px;}
+  .sec-head .sub{font-size:13px;color:var(--sub);}
+  .sec-head .line{flex:1;height:1px;background:var(--line);}
+  /* 商品网格：平板自动 2~4 列，手机 1 列 */
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));}
   .card{
     background:var(--card);border-radius:12px;overflow:hidden;
     box-shadow:0 2px 10px rgba(0,0,0,.06);
@@ -49,24 +78,29 @@
     transition:transform .18s,box-shadow .18s;
   }
   .card:hover{transform:translateY(-4px);box-shadow:0 8px 22px rgba(0,0,0,.12);}
+  .thumb-wrap{position:relative;}
   .thumb{width:100%;aspect-ratio:1/1;object-fit:cover;background:#f0f2f5;cursor:zoom-in;display:block;}
-  .body{padding:14px 15px 16px;display:flex;flex-direction:column;flex:1;}
-  .name{font-size:17px;font-weight:700;margin-bottom:4px;}
+  .tag{
+    position:absolute;top:8px;left:8px;font-size:12px;color:#fff;
+    border-radius:4px;padding:1px 8px;background:var(--hot);
+  }
+  .tag.promo{background:var(--promo);}
+  .body{padding:12px 14px 14px;display:flex;flex-direction:column;flex:1;}
+  .code{font-size:12px;color:#98a1ad;margin-bottom:3px;letter-spacing:.5px;}
+  .name{font-size:16px;font-weight:700;margin-bottom:4px;}
   .spec{
     display:inline-block;align-self:flex-start;font-size:12px;color:var(--main);
-    background:#eaf2fa;border-radius:4px;padding:1px 8px;margin-bottom:8px;
+    background:#eaf2fa;border-radius:4px;padding:1px 8px;margin-bottom:7px;
   }
-  .desc{font-size:13.5px;color:#555;flex:1;margin-bottom:10px;}
-  .price-row{display:flex;align-items:baseline;gap:8px;border-top:1px dashed var(--line);padding-top:10px;}
-  .price{color:var(--price);font-size:22px;font-weight:700;}
-  .price small{font-size:13px;font-weight:400;}
+  .desc{font-size:13px;color:#555;flex:1;margin-bottom:10px;}
+  .price-row{display:flex;align-items:baseline;gap:7px;border-top:1px dashed var(--line);padding-top:9px;flex-wrap:wrap;}
+  .price-label{font-size:12px;color:var(--sub);}
+  .price{color:var(--price);font-size:21px;font-weight:700;}
+  .price small{font-size:12px;font-weight:400;}
   .old{color:#aaa;font-size:13px;text-decoration:line-through;}
-  .tag{
-    margin-left:auto;font-size:12px;color:#fff;background:#f0a020;
-    border-radius:4px;padding:1px 7px;
-  }
+  .empty{color:var(--sub);font-size:14px;padding:8px 2px;}
   /* 底部说明 */
-  .footer{text-align:center;color:var(--sub);font-size:13px;padding:22px 16px 40px;}
+  .footer{text-align:center;color:var(--sub);font-size:13px;padding:10px 16px 40px;}
   /* 点击放大 */
   .lightbox{
     display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);
@@ -75,6 +109,18 @@
   .lightbox.show{display:flex;}
   .lightbox img{max-width:94%;max-height:82%;border-radius:8px;}
   .lightbox .cap{color:#fff;margin-top:12px;font-size:15px;}
+  /* 窄屏（平板竖屏 / 手机）：分类栏变成顶部横向滚动 */
+  @media (max-width:760px){
+    .layout{flex-direction:column;padding:12px 10px 30px;}
+    .sidebar{
+      width:100%;position:static;max-height:none;
+      display:flex;overflow-x:auto;border-radius:10px;padding:8px;gap:4px;
+    }
+    .side-title,.side-sep{display:none;}
+    .side-item{white-space:nowrap;flex-shrink:0;}
+    .side-item .cnt{display:none;}
+    .hero h1{font-size:23px;}
+  }
 </style>
 </head>
 <body>
@@ -84,14 +130,38 @@
   <p id="shopSlogan">品质商品 · 实时报价 · 点击图片可放大查看</p>
 </div>
 
-<div class="toolbar">
-  <input id="searchBox" type="text" placeholder="输入名称或规格搜索商品…">
+<div class="layout">
+  <!-- 左侧商品分类 -->
+  <nav class="sidebar" id="sidebar">
+    <div class="side-title">商品分类</div>
+    <!-- 导航项由脚本自动生成 -->
+  </nav>
+
+  <!-- 右侧内容 -->
+  <main class="content">
+    <div class="toolbar">
+      <input id="searchBox" type="text" placeholder="输入编号、名称或规格搜索商品…">
+    </div>
+
+    <section class="section" id="sec-promo">
+      <div class="sec-head promo"><span class="bar"></span><h2>促销专区</h2><span class="sub">限时优惠</span><span class="line"></span></div>
+      <div class="grid" id="grid-promo"></div>
+    </section>
+
+    <section class="section" id="sec-hot">
+      <div class="sec-head hot"><span class="bar"></span><h2>爆款推荐</h2><span class="sub">热销单品</span><span class="line"></span></div>
+      <div class="grid" id="grid-hot"></div>
+    </section>
+
+    <section class="section" id="sec-all">
+      <div class="sec-head"><span class="bar"></span><h2 id="allTitle">全部商品</h2><span class="line"></span></div>
+      <div class="grid" id="grid-all"></div>
+    </section>
+  </main>
 </div>
 
-<div class="grid" id="grid"></div>
-
 <div class="footer">
-  以上报价仅供参考，实际成交价以下单确认为准 ｜ 如需订货请联系客服
+  以上报价为参考价，仅供参考，实际成交价以下单确认为准 ｜ 如需订货请联系客服
 </div>
 
 <!-- 放大查看层 -->
@@ -112,17 +182,18 @@
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
-  var grid = document.getElementById('grid');
-  var allCards = [];
+  // 判定分区：有原价=促销；角标含“热销/爆款”=爆款
+  function isPromo(p){ return !!p.oldPrice; }
+  function isHot(p){ return p.tag && (p.tag.indexOf('热销') > -1 || p.tag.indexOf('爆款') > -1); }
 
-  if (typeof SHOP !== 'undefined'){
-    document.getElementById('shopTitle').textContent = SHOP.title;
-    if(SHOP.slogan) document.getElementById('shopSlogan').textContent = SHOP.slogan;
-  }
-
-  PRODUCTS.forEach(function(p){
+  // 生成一张商品卡片，返回 {el, card}（card 上带商品数据用于搜索）
+  function buildCard(p){
     var card = document.createElement('div');
     card.className = 'card';
+    card._text = (p.code + p.name + p.spec + (p.desc||'') + (p.category||'')).toLowerCase();
+
+    var wrap = document.createElement('div');
+    wrap.className = 'thumb-wrap';
 
     var img = document.createElement('img');
     img.className = 'thumb';
@@ -131,12 +202,25 @@
     img.onerror = function(){ this.onerror = null; this.src = placeholder(p.placeholder || '商品图片'); };
     img.onclick = function(){
       document.getElementById('lbImg').src = this.src;
-      document.getElementById('lbCap').textContent = p.name;
+      document.getElementById('lbCap').textContent = p.code + ' ｜ ' + p.name;
       document.getElementById('lightbox').classList.add('show');
     };
+    wrap.appendChild(img);
+
+    // 角标：促销红色，其余橙色
+    if(p.tag){
+      var t = document.createElement('span');
+      t.className = 'tag' + (isPromo(p) ? ' promo' : '');
+      t.textContent = p.tag;
+      wrap.appendChild(t);
+    }
 
     var body = document.createElement('div');
     body.className = 'body';
+
+    var code = document.createElement('div');
+    code.className = 'code';
+    code.textContent = '商品编号：' + p.code;
 
     var name = document.createElement('div');
     name.className = 'name';
@@ -146,33 +230,133 @@
     spec.className = 'spec';
     spec.textContent = p.spec;
 
-    var desc = document.createElement('div');
-    desc.className = 'desc';
-    desc.textContent = p.desc;
-
     var priceRow = document.createElement('div');
     priceRow.className = 'price-row';
     priceRow.innerHTML =
-      '<span class="price">¥' + p.price + '<small>/' + p.unit + '</small></span>'
-      + (p.oldPrice ? '<span class="old">¥' + p.oldPrice + '</span>' : '')
-      + (p.tag ? '<span class="tag">' + p.tag + '</span>' : '');
+      '<span class="price-label">参考价</span>'
+      + '<span class="price">¥' + p.price + '<small>/' + p.unit + '</small></span>'
+      + (p.oldPrice ? '<span class="old">¥' + p.oldPrice + '</span>' : '');
 
+    body.appendChild(code);
     body.appendChild(name);
     body.appendChild(spec);
-    body.appendChild(desc);
+    if(p.desc){
+      var d = document.createElement('div');
+      d.className = 'desc';
+      d.textContent = p.desc;
+      body.appendChild(d);
+    }
     body.appendChild(priceRow);
-    card.appendChild(img);
-    card.appendChild(body);
-    grid.appendChild(card);
 
-    allCards.push({el:card, text:(p.name + p.spec + p.desc).toLowerCase()});
+    card.appendChild(wrap);
+    card.appendChild(body);
+    return card;
+  }
+
+  if (typeof SHOP !== 'undefined'){
+    document.getElementById('shopTitle').textContent = SHOP.title;
+    if(SHOP.slogan) document.getElementById('shopSlogan').textContent = SHOP.slogan;
+  }
+
+  var gridPromo = document.getElementById('grid-promo');
+  var gridHot   = document.getElementById('grid-hot');
+  var gridAll   = document.getElementById('grid-all');
+  var allCards = [];   // 全部商品区卡片（分类筛选作用于此区）
+
+  PRODUCTS.forEach(function(p){
+    if(isPromo(p)) gridPromo.appendChild(buildCard(p));
+    if(isHot(p))   gridHot.appendChild(buildCard(p));
+    var c = buildCard(p);
+    gridAll.appendChild(c);
+    allCards.push(c);
   });
 
-  // 搜索过滤
+  // 空专区提示
+  if(!gridPromo.children.length) gridPromo.innerHTML = '<div class="empty">暂无促销商品</div>';
+  if(!gridHot.children.length)   gridHot.innerHTML = '<div class="empty">暂无爆款商品</div>';
+
+  /* ---------- 左侧分类导航 ---------- */
+  var sidebar = document.getElementById('sidebar');
+  var secPromo = document.getElementById('sec-promo');
+  var secHot   = document.getElementById('sec-hot');
+  var secAll   = document.getElementById('sec-all');
+  var allTitle = document.getElementById('allTitle');
+
+  // 从商品数据自动收集分类及数量
+  var catMap = {};
+  PRODUCTS.forEach(function(p){
+    var c = p.category || '其他';
+    catMap[c] = (catMap[c] || 0) + 1;
+  });
+  var categories = Object.keys(catMap);
+
+  var activeBtn = null;
+  function setActive(btn){
+    if(activeBtn) activeBtn.classList.remove('active');
+    btn.classList.add('active');
+    activeBtn = btn;
+  }
+  // 固定导航：全部 / 促销 / 爆款
+  function fixedItem(ico, label, target){
+    var b = document.createElement('button');
+    b.className = 'side-item';
+    b.innerHTML = '<span class="ico">' + ico + '</span><span>' + label + '</span>';
+    b.onclick = function(){
+      setActive(b);
+      // 恢复显示所有专区
+      secPromo.style.display = '';
+      secHot.style.display = '';
+      secAll.style.display = '';
+      allTitle.textContent = '全部商品';
+      allCards.forEach(function(c){ c.style.display = ''; });
+      document.getElementById(target).scrollIntoView({behavior:'smooth', block:'start'});
+    };
+    return b;
+  }
+
+  var btnAll   = fixedItem('🏠', '全部商品', 'sec-all');
+  var btnPromo = fixedItem('🎯', '促销专区', 'sec-promo');
+  var btnHot   = fixedItem('🔥', '爆款推荐', 'sec-hot');
+  sidebar.appendChild(btnAll);
+  sidebar.appendChild(btnPromo);
+  sidebar.appendChild(btnHot);
+
+  // 分类项（点击只看该分类）
+  if(categories.length){
+    var sep = document.createElement('div');
+    sep.className = 'side-sep';
+    sidebar.appendChild(sep);
+    var ct = document.createElement('div');
+    ct.className = 'side-title';
+    ct.textContent = '按分类筛选';
+    sidebar.appendChild(ct);
+
+    categories.forEach(function(cat){
+      var b = document.createElement('button');
+      b.className = 'side-item';
+      b.innerHTML = '<span class="ico">🏷️</span><span>' + cat + '</span><span class="cnt">' + catMap[cat] + '</span>';
+      b.onclick = function(){
+        setActive(b);
+        // 分类筛选时隐藏两个专区，只保留全部商品区并过滤
+        secPromo.style.display = 'none';
+        secHot.style.display = 'none';
+        secAll.style.display = '';
+        allTitle.textContent = cat;
+        allCards.forEach(function(c){
+          c.style.display = (c._text.indexOf(cat.toLowerCase()) > -1) ? '' : 'none';
+        });
+        secAll.scrollIntoView({behavior:'smooth', block:'start'});
+      };
+      sidebar.appendChild(b);
+    });
+  }
+  setActive(btnAll);
+
+  /* ---------- 搜索：对页面上所有卡片过滤 ---------- */
   document.getElementById('searchBox').addEventListener('input', function(){
     var kw = this.value.trim().toLowerCase();
-    allCards.forEach(function(c){
-      c.el.style.display = (!kw || c.text.indexOf(kw) > -1) ? '' : 'none';
+    document.querySelectorAll('.card').forEach(function(c){
+      c.style.display = (!kw || c._text.indexOf(kw) > -1) ? '' : 'none';
     });
   });
 </script>
