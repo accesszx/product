@@ -1,0 +1,11 @@
+把 10 张商品图片放到这个文件夹里，文件名必须是：
+
+p01.jpg、p02.jpg、p03.jpg、p04.jpg、p05.jpg
+p06.jpg、p07.jpg、p08.jpg、p09.jpg、p10.jpg
+
+顺序与 products.js 里的 10 个商品一一对应。
+在没放图片之前，页面会自动显示“请上传商品图片”的占位图。
+
+如果你的图片是 .png 格式：
+1. 直接命名为 p01.png 等放进本文件夹；
+2. 再用记事本打开 products.js，把对应商品的 images/p01.jpg 改成 images/p01.png。
