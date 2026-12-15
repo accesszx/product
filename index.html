@@ -514,11 +514,9 @@ function showNotice(cls, html){
     })
     .then(function(text){
       var products = rowsToProducts(parseCSV(text));
+      document.getElementById('notice').style.display = 'none';
       render(products);
-      if (products.length){
-        showNotice('load', '已从 <code>' + CSV_FILE + '</code> 载入 ' + products.length + ' 件商品。');
-        setTimeout(function(){ document.getElementById('notice').style.display = 'none'; }, 4000);
-      } else {
+      if (!products.length){
         showNotice('err', '<b>没有读到商品</b>请检查 ' + CSV_FILE + ' 是否为空，第一行表头是否为：编号,分类,图片文件,商品名称,规格,简介,参考价,单位,原价,角标');
       }
     })
