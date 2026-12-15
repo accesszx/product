@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>商品展示与报价</title>
+<title>商城系统</title>
 <style>
   :root{
     --main:#0f4c81;        /* 主色：深蓝 */
@@ -167,9 +167,13 @@
   }
   .modal-head h3{font-size:18px;flex:1;}
   .modal-close{
-    border:none;background:none;font-size:20px;color:#999;cursor:pointer;
-    padding:0 4px;line-height:1;font-family:inherit;
+    border:none;background:none;font-size:20px;color:#666;cursor:pointer;
+    padding:0;line-height:1;font-family:inherit;
+    width:44px;height:44px;min-width:44px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:50%;margin-right:-8px;-webkit-tap-highlight-color:transparent;
   }
+  .modal-close:active{background:#eef1f5;}
   .modal-body{padding:14px 18px;overflow:auto;flex:1;}
   .order-hint{
     background:#fff8e6;border:1px solid #f6e2b0;color:#8a6100;font-size:13px;
@@ -302,7 +306,7 @@
    ① 页面文字：标题、口号、底部说明，直接在这里改
    ========================================================== */
 var PAGE = {
-  title : "商品展示与报价",
+  title : "商城系统",
   slogan: "品质商品 · 实时报价 · 点击图片可放大查看",
   footer: "以上报价为参考价，实际成交价以下单确认为准 ｜ 选好商品后点右下角「查看订单」生成订单表，用微信发给客服"
 };
@@ -337,7 +341,7 @@ var HEADER_MAP = {
 </script>
 
 <div class="hero">
-  <h1 id="shopTitle">商品展示与报价</h1>
+  <h1 id="shopTitle">商城系统</h1>
   <p id="shopSlogan">品质商品 · 实时报价 · 点击图片可放大查看</p>
 </div>
 
@@ -408,6 +412,7 @@ var HEADER_MAP = {
       </div>
     </div>
     <div class="modal-foot">
+      <button class="btn" id="btnBack" type="button">← 返回上级</button>
       <button class="btn primary" id="btnExcel" type="button">📊 导出 Excel 订单表</button>
       <button class="btn" id="btnCopyLink" type="button">🔗 复制订单链接</button>
       <button class="btn danger" id="btnClear" type="button">清空订单</button>
@@ -1077,6 +1082,7 @@ function makeOrderLink(){
 /* ---------- 事件绑定 ---------- */
 document.getElementById('cartOpen').addEventListener('click', openOrder);
 document.getElementById('modalClose').addEventListener('click', closeOrder);
+document.getElementById('btnBack').addEventListener('click', closeOrder);
 document.getElementById('orderModal').addEventListener('click', function(e){
   if (e.target === this) closeOrder();
 });
