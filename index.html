@@ -122,14 +122,92 @@
   }
   /* 底部说明 */
   .footer{text-align:center;color:var(--sub);font-size:13px;padding:10px 16px 100px;}
-  /* 点击放大 */
-  .lightbox{
-    display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);
-    z-index:300;justify-content:center;align-items:center;flex-direction:column;
+  /* ============ 图片查看：卡片数量角标 / 详情缩略图 / 全屏翻页大图 ============ */
+  .img-count{
+    position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:3px;
+    background:rgba(0,0,0,.58);color:#fff;font-size:12px;line-height:1.5;
+    border-radius:4px;padding:1px 8px;pointer-events:none;
   }
-  .lightbox.show{display:flex;}
-  .lightbox img{max-width:94%;max-height:82%;border-radius:8px;}
-  .lightbox .cap{color:#fff;margin-top:12px;font-size:15px;}
+  /* 详情弹层：主图 + 缩略图条 */
+  .gallery{margin-bottom:4px;}
+  .gal-stage{
+    position:relative;background:#f6f8fa;border:1px solid var(--line);
+    border-radius:10px;padding:8px 8px 6px;text-align:center;
+  }
+  .gal-stage img{
+    max-width:100%;max-height:320px;border-radius:8px;cursor:zoom-in;
+    display:inline-block;-webkit-user-drag:none;user-select:none;
+  }
+  .gal-stage .hint{font-size:12px;color:var(--sub);margin-top:6px;}
+  .gal-nav{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:38px;height:38px;border:none;border-radius:50%;cursor:pointer;
+    background:rgba(255,255,255,.9);box-shadow:0 1px 6px rgba(0,0,0,.2);
+    color:#2b3a48;font-size:22px;line-height:1;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .gal-nav:hover{background:#fff;}
+  .gal-nav.prev{left:8px;}
+  .gal-nav.next{right:8px;}
+  .gal-count{
+    position:absolute;right:12px;bottom:34px;background:rgba(0,0,0,.55);
+    color:#fff;font-size:12px;border-radius:10px;padding:1px 9px;
+  }
+  .gal-thumbs{
+    display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .gal-thumb{
+    width:58px;height:58px;flex:0 0 auto;object-fit:cover;border-radius:8px;
+    border:2px solid transparent;cursor:pointer;background:#eef1f5;
+  }
+  .gal-thumb.active{border-color:var(--main);}
+
+  /* 全屏查看层：支持多图翻页、缩略图、键盘与手势 */
+  .lightbox{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);
+    z-index:300;
+  }
+  .lightbox.show{display:block;}
+  .lb-stage{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    padding:62px 16px 126px;
+  }
+  .lb-stage img{
+    max-width:96%;max-height:100%;border-radius:8px;
+    -webkit-user-drag:none;user-select:none;
+  }
+  .lb-close{
+    position:absolute;top:12px;right:12px;z-index:2;
+    width:44px;height:44px;border:none;border-radius:50%;cursor:pointer;
+    background:rgba(255,255,255,.16);color:#fff;font-size:20px;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .lb-close:hover{background:rgba(255,255,255,.3);}
+  .lb-nav{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+    width:48px;height:48px;border:none;border-radius:50%;cursor:pointer;
+    background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;
+    font-family:inherit;display:flex;align-items:center;justify-content:center;
+  }
+  .lb-nav:hover{background:rgba(255,255,255,.3);}
+  .lb-nav.prev{left:12px;}
+  .lb-nav.next{right:12px;}
+  .lb-cap{
+    position:absolute;left:0;right:0;bottom:84px;text-align:center;color:#fff;
+    font-size:15px;padding:0 72px;pointer-events:none;line-height:1.5;
+  }
+  .lb-cap .lb-count{color:#c9d4e0;font-size:13px;display:block;}
+  .lb-thumbs{
+    position:absolute;left:0;right:0;bottom:14px;z-index:2;
+    display:flex;gap:8px;justify-content:center;overflow-x:auto;padding:4px 60px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .lb-thumb{
+    width:52px;height:52px;flex:0 0 auto;object-fit:cover;border-radius:6px;
+    border:2px solid transparent;cursor:pointer;opacity:.6;background:#2a2f36;
+  }
+  .lb-thumb.active{border-color:#fff;opacity:1;}
 
   /* ============ 底部购物车条 ============ */
   .cartbar{
@@ -296,6 +374,20 @@
     .param-row .k{width:68px;}
     .detail-hero img{max-height:230px;}
     .modal.detail .modal-foot{padding:12px 16px 14px;}
+    /* 图片查看：窄屏适配 */
+    .gal-stage{background:transparent;border:none;border-radius:0;padding:0;}
+    .gal-stage img{max-height:230px;}
+    .gal-nav{width:34px;height:34px;font-size:20px;}
+    .gal-nav.prev{left:2px;}
+    .gal-nav.next{right:2px;}
+    .gal-thumb{width:52px;height:52px;}
+    .lb-stage{padding:56px 8px 112px;}
+    .lb-nav{width:42px;height:42px;font-size:22px;}
+    .lb-nav.prev{left:6px;}
+    .lb-nav.next{right:6px;}
+    .lb-cap{bottom:78px;padding:0 52px;font-size:14px;}
+    .lb-thumbs{justify-content:flex-start;padding:4px 10px;}
+    .lb-thumb{width:46px;height:46px;}
   }
 </style>
 </head>
@@ -438,10 +530,16 @@ var HEADER_MAP = {
 <!-- 轻提示 -->
 <div class="toast" id="toast"></div>
 
-<!-- 放大查看层 -->
-<div class="lightbox" id="lightbox" onclick="this.classList.remove('show')">
-  <img id="lbImg" src="" alt="">
-  <div class="cap" id="lbCap"></div>
+<!-- 全屏放大查看层：支持左右翻页、缩略图、键盘与手势 -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lbClose" type="button" title="关闭">✕</button>
+  <button class="lb-nav prev" id="lbPrev" type="button" title="上一张">‹</button>
+  <button class="lb-nav next" id="lbNext" type="button" title="下一张">›</button>
+  <div class="lb-stage" id="lbStage">
+    <img id="lbImg" src="" alt="">
+  </div>
+  <div class="lb-cap" id="lbCap"></div>
+  <div class="lb-thumbs" id="lbThumbs"></div>
 </div>
 
 <script>
@@ -495,6 +593,30 @@ function toNum(v){
 }
 function money(n){ return n.toFixed(2); }
 
+/* ---------- 图片单元格 -> 图片数组（一个商品编号可挂多张图） ----------
+   分隔符可用：英文分号 ; 、中文分号 ；、竖线 | ｜、顿号 、或换行；
+   若整格用双引号包住、内部用英文逗号，也照常拆开。
+   ---------- */
+function splitImgCell(raw){
+  if (raw === undefined || raw === null) return [];
+  var s = String(raw).trim();
+  if (!s) return [];
+  s = s.replace(/^["']+|["']+$/g, '').trim();          /* 兜底去掉首尾引号 */
+  var parts = s.split(/[;；|｜、\r\n]+/);
+  if (parts.length === 1 && s.indexOf(',') > -1) parts = s.split(/[,\s]+/);  /* 引号内的英文逗号 */
+  var seen = {}, out = [];
+  for (var i = 0; i < parts.length; i++){
+    var v = parts[i].trim();
+    if (v && !seen[v]){ seen[v] = 1; out.push(v); }
+  }
+  return out;
+}
+/* 图片路径：只写文件名时自动补 images/ 前缀；写完整网址则原样使用 */
+function normalizeImg(path){
+  if (!path) return '';
+  return (path.indexOf('/') === -1) ? 'images/' + path : path;
+}
+
 /* ---------- CSV 行 -> 商品数组（按表头名称对号入座，列顺序可随意调） ---------- */
 function rowsToProducts(rows){
   var headerIdx = -1, i;
@@ -525,8 +647,9 @@ function rowsToProducts(rows){
     }
     if (!p.name && !p.code) continue;
 
-    /* 图片列只写文件名时自动补 images/ 前缀；写完整网址（http://…）则原样使用 */
-    if (p.img && p.img.indexOf('/') === -1) p.img = 'images/' + p.img;
+    /* 图片列：支持一个商品编号挂多张图，拆成 p.imgs 数组；p.img 保留第一张（购物车 / 订单链接沿用） */
+    p.imgs = splitImgCell(p.img).map(normalizeImg);
+    p.img = p.imgs[0] || '';
 
     var pv = toNum(p.price), ov = toNum(p.oldPrice);
     p.price = (pv === null) ? '' : money(pv);
@@ -632,6 +755,129 @@ function findProduct(it){
   return byKey;
 }
 
+/* ==========================================================
+   图片查看：详情画廊（缩略图条 + 主图）与全屏大图（可翻页）
+   ========================================================== */
+
+/* ---------- 详情弹层里的图片画廊：主图 + 缩略图条 + 左右翻页 ---------- */
+function buildGallery(imgs, name, code){
+  var wrap = document.createElement('div');
+  wrap.className = 'gallery';
+  var list = (imgs && imgs.length) ? imgs.slice() : [''];
+  var multi = list.length > 1;
+  var cur = 0;
+
+  var stage = document.createElement('div');
+  stage.className = 'gal-stage';
+  var main = document.createElement('img');
+  main.alt = name;
+  stage.appendChild(main);
+
+  var counter = null;
+  if (multi){
+    var prevBtn = document.createElement('button');
+    prevBtn.type = 'button'; prevBtn.className = 'gal-nav prev'; prevBtn.textContent = '‹'; prevBtn.title = '上一张';
+    prevBtn.onclick = function(e){ if (e) e.stopPropagation(); paint(cur - 1); };
+    var nextBtn = document.createElement('button');
+    nextBtn.type = 'button'; nextBtn.className = 'gal-nav next'; nextBtn.textContent = '›'; nextBtn.title = '下一张';
+    nextBtn.onclick = function(e){ if (e) e.stopPropagation(); paint(cur + 1); };
+    stage.appendChild(prevBtn);
+    stage.appendChild(nextBtn);
+    counter = document.createElement('span');
+    counter.className = 'gal-count';
+    stage.appendChild(counter);
+  }
+
+  var hint = document.createElement('div');
+  hint.className = 'hint';
+  hint.textContent = multi ? ('共 ' + list.length + ' 张，点大图可全屏左右翻页查看') : '点图片可放大查看';
+  stage.appendChild(hint);
+
+  main.onclick = function(){ openLightbox(list, cur, (code ? code + ' ｜ ' : '') + name); };
+  wrap.appendChild(stage);
+
+  var thumbs = [];
+  if (multi){
+    var strip = document.createElement('div');
+    strip.className = 'gal-thumbs';
+    list.forEach(function(src, i){
+      var th = document.createElement('img');
+      th.className = 'gal-thumb'; th.alt = name;
+      if (src){ th.src = src; th.onerror = function(){ this.onerror = null; this.src = placeholder(code || '商品'); }; }
+      else { th.src = placeholder(code || '商品'); }
+      th.onclick = function(){ paint(i); };
+      strip.appendChild(th);
+      thumbs.push(th);
+    });
+    wrap.appendChild(strip);
+  }
+
+  function paint(i){
+    cur = ((i % list.length) + list.length) % list.length;
+    var src = list[cur];
+    main.onerror = null;
+    if (src){ main.src = src; main.onerror = function(){ this.onerror = null; this.src = placeholder(code || '商品'); }; }
+    else { main.src = placeholder(code || '商品'); }
+    if (counter) counter.textContent = (cur + 1) + ' / ' + list.length;
+    for (var t = 0; t < thumbs.length; t++)
+      thumbs[t].className = 'gal-thumb' + (t === cur ? ' active' : '');
+  }
+  paint(0);
+  return wrap;
+}
+
+/* ---------- 全屏大图查看器：多图翻页 + 键盘 + 手势 ---------- */
+var LB = { imgs: [], idx: 0, cap: '' };
+
+function renderLbThumbs(){
+  var strip = document.getElementById('lbThumbs');
+  strip.innerHTML = '';
+  if (LB.imgs.length <= 1){ strip.style.display = 'none'; return; }
+  strip.style.display = 'flex';
+  LB.imgs.forEach(function(src, i){
+    var th = document.createElement('img');
+    th.className = 'lb-thumb' + (i === LB.idx ? ' active' : '');
+    th.alt = '';
+    if (src){ th.src = src; th.onerror = function(){ this.onerror = null; this.style.visibility = 'hidden'; }; }
+    th.onclick = function(e){ if (e) e.stopPropagation(); showLb(i); };
+    strip.appendChild(th);
+  });
+}
+function showLb(i){
+  if (!LB.imgs.length) return;
+  LB.idx = ((i % LB.imgs.length) + LB.imgs.length) % LB.imgs.length;
+  var im = document.getElementById('lbImg');
+  im.onerror = null;
+  im.src = LB.imgs[LB.idx];
+  im.onerror = function(){ this.onerror = null; this.src = placeholder('图片'); };
+  var multi = LB.imgs.length > 1;
+  document.getElementById('lbPrev').style.display = multi ? 'flex' : 'none';
+  document.getElementById('lbNext').style.display = multi ? 'flex' : 'none';
+  var cap = document.getElementById('lbCap');
+  cap.innerHTML = '';
+  cap.appendChild(document.createTextNode(LB.cap));
+  if (multi){
+    var cnt = document.createElement('span');
+    cnt.className = 'lb-count';
+    cnt.textContent = '第 ' + (LB.idx + 1) + ' / ' + LB.imgs.length + ' 张　·　可左右翻页';
+    cap.appendChild(cnt);
+  }
+  renderLbThumbs();
+}
+function openLightbox(imgs, idx, cap){
+  LB.imgs = (imgs && imgs.length) ? imgs.slice() : [''];
+  LB.cap = cap || '';
+  document.getElementById('lightbox').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  showLb(idx || 0);
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('show');
+  document.body.style.overflow = '';
+}
+function lbPrev(){ showLb(LB.idx - 1); }
+function lbNext(){ showLb(LB.idx + 1); }
+
 /* ---------- 商品详情弹层：图片 + 参数 ---------- */
 function detailRow(box, k, v, strong){
   if (v === undefined || v === null || v === '') return;
@@ -659,27 +905,9 @@ function openDetail(it){
   else if (it.price) priceTxt = '¥' + money(it.price) + ' / ' + unit;
   else priceTxt = '面议';
 
-  /* 图片：点击可放大查看 */
-  var hero = document.createElement('div');
-  hero.className = 'detail-hero';
-  var im = document.createElement('img');
-  im.alt = name;
-  if (img){
-    im.src = img;
-    im.onerror = function(){ this.onerror = null; this.src = placeholder(code || '商品'); };
-  } else {
-    im.src = placeholder(code || '商品');
-  }
-  im.onclick = function(){
-    document.getElementById('lbImg').src = this.src;
-    document.getElementById('lbCap').textContent = (code ? code + ' ｜ ' : '') + name;
-    document.getElementById('lightbox').classList.add('show');
-  };
-  hero.appendChild(im);
-  var hint = document.createElement('div');
-  hint.className = 'hint'; hint.textContent = '点图片可放大查看';
-  hero.appendChild(hint);
-  box.appendChild(hero);
+  /* 图片：缩略图条 + 主图，可左右翻页，点主图全屏看大图 */
+  var imgs = (p && p.imgs && p.imgs.length) ? p.imgs : (img ? [img] : []);
+  box.appendChild(buildGallery(imgs, name, code));
 
   var hl = document.createElement('div');
   hl.className = 'detail-head-line';
@@ -1091,10 +1319,39 @@ document.getElementById('detailBack').addEventListener('click', closeDetail);
 document.getElementById('detailModal').addEventListener('click', function(e){
   if (e.target === this) closeDetail();
 });
+
+/* ---------- 全屏大图：按钮 / 背景 / 键盘 / 手势 ---------- */
+document.getElementById('lbClose').addEventListener('click', closeLightbox);
+document.getElementById('lightbox').addEventListener('click', function(e){
+  if (e.target === this || e.target === document.getElementById('lbStage')) closeLightbox();
+});
+document.getElementById('lbPrev').addEventListener('click', function(e){ e.stopPropagation(); lbPrev(); });
+document.getElementById('lbNext').addEventListener('click', function(e){ e.stopPropagation(); lbNext(); });
 document.addEventListener('keydown', function(e){
+  var lb = document.getElementById('lightbox');
+  if (lb.classList.contains('show')){
+    if (e.key === 'Escape'){ closeLightbox(); return; }
+    if (e.key === 'ArrowLeft'){ lbPrev(); return; }
+    if (e.key === 'ArrowRight'){ lbNext(); return; }
+    return;
+  }
   var d = document.getElementById('detailModal');
   if (e.key === 'Escape' && d.classList.contains('show')) closeDetail();
 });
+/* 手机上左右滑动翻页 */
+(function(){
+  var stage = document.getElementById('lbStage'), sx = 0, sy = 0, tracking = false;
+  stage.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 1) return;
+    tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, {passive:true});
+  stage.addEventListener('touchend', function(e){
+    if (!tracking) return;
+    tracking = false;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)){ if (dx < 0) lbNext(); else lbPrev(); }
+  }, {passive:true});
+})();
 document.getElementById('btnExcel').addEventListener('click', exportExcel);
 document.getElementById('btnCopyLink').addEventListener('click', function(){
   if (!cart.length){ toast('还没有选择商品'); return; }
@@ -1142,18 +1399,23 @@ function buildCard(p){
   var img = document.createElement('img');
   img.className = 'thumb';
   img.alt = p.name;
-  if (p.img){
-    img.src = p.img;
+  var cardImgs = (p.imgs && p.imgs.length) ? p.imgs : (p.img ? [p.img] : []);
+  var firstImg = cardImgs[0] || '';
+  if (firstImg){
+    img.src = firstImg;
     img.onerror = function(){ this.onerror = null; this.src = placeholder(p.code || '商品'); };
   } else {
     img.src = placeholder(p.code || '商品');
   }
-  img.onclick = function(){
-    document.getElementById('lbImg').src = this.src;
-    document.getElementById('lbCap').textContent = (p.code ? p.code + ' ｜ ' : '') + p.name;
-    document.getElementById('lightbox').classList.add('show');
-  };
+  img.onclick = function(){ openLightbox(cardImgs, 0, (p.code ? p.code + ' ｜ ' : '') + p.name); };
   wrap.appendChild(img);
+
+  if (cardImgs.length > 1){
+    var cnt = document.createElement('span');
+    cnt.className = 'img-count';
+    cnt.textContent = '共 ' + cardImgs.length + ' 图';
+    wrap.appendChild(cnt);
+  }
 
   if (p.tag){
     var t = document.createElement('span');
