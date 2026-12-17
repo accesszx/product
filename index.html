@@ -277,6 +277,12 @@
     color:var(--main);background:#eaf2fa;border:1px solid #cfe1f2;
     border-radius:10px;padding:0 7px;vertical-align:1px;white-space:nowrap;
   }
+  /* 订单里的款式徽标：一眼看出客户选的是哪一款 */
+  .oi-variant{
+    display:inline-block;margin-left:7px;font-size:11.5px;font-weight:600;
+    color:var(--ok);background:#eafaf0;border:1px solid #c8ecda;
+    border-radius:10px;padding:0 7px;vertical-align:1px;white-space:nowrap;
+  }
   /* ============ 商品详情弹层 ============ */
   .modal.detail{z-index:130;}
   .detail-hero{
@@ -351,6 +357,18 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
+  /* ============ 卡片上的款式选择（颜色 / 规格 / 尺码） ============ */
+  .variants{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:1px 0 8px;}
+  .variants .v-label{font-size:12px;color:var(--sub);}
+  .variant-btn{
+    font-size:12.5px;color:#3c4a58;background:#f4f7fa;border:1px solid var(--line);
+    border-radius:14px;padding:2px 10px;cursor:pointer;font-family:inherit;line-height:1.5;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .variant-btn:hover{border-color:var(--main-light);}
+  .variant-btn.active{background:var(--main);border-color:var(--main);color:#fff;font-weight:600;}
+  .card-multi{font-size:11.5px;color:var(--sub);margin-left:6px;letter-spacing:0;}
+
   /* 窄屏（平板竖屏 / 手机）：分类栏变成顶部横向滚动 */
   @media (max-width:760px){
     .layout{flex-direction:column;padding:12px 10px 30px;}
@@ -366,6 +384,7 @@
     .card .name{font-size:14.5px;}
     .card .desc{font-size:12.5px;}
     .price{font-size:19px;}
+    .variant-btn{font-size:12px;padding:2px 9px;}
     .modal{padding:0;align-items:flex-end;}
     .modal-card{max-width:100%;max-height:94vh;border-radius:16px 16px 0 0;}
     .btn{min-width:calc(50% - 5px);}
@@ -399,8 +418,8 @@
    ========================================================== */
 var PAGE = {
   title : "商城系统",
-  slogan: "品质商品 · 实时报价 · 点击图片可放大查看",
-  footer: "以上报价为参考价，实际成交价以下单确认为准 ｜ 选好商品后点右下角「查看订单」生成订单表，用微信发给客服"
+  slogan: "品质商品 · 实时报价 · 同款可换颜色 / 规格 / 尺码",
+  footer: "以上报价为参考价，实际成交价以下单确认为准 ｜ 选好款式与数量后点右下角「查看订单」生成订单表，用微信发给客服"
 };
 
 /* ==========================================================
@@ -413,28 +432,32 @@ var CSV_FILE = "products.csv";
 /* ==========================================================
    ③ 客户下单说明（显示在订单弹层顶部，可自行改写）
    ========================================================== */
-var ORDER_TIP = "选好数量后，点下方「导出 Excel 订单表」把文件用微信发给我；或点「复制订单链接」，把链接发给我即可打开查看。";
+var ORDER_TIP = "选好款式与数量后，点下方「导出 Excel 订单表」把文件用微信发给我；或点「复制订单链接」，把链接发给我即可打开查看。下单前请点商品名称核对颜色 / 规格 / 尺码与单价。";
 
 /* ==========================================================
    ④ CSV 表头中文名 -> 程序字段（Excel 里列名照下面任一种写都能认）
+      同一个「商品编号」写多行 = 同一个商品的多个款式；
+      「款式」列写这一款的颜色名 / 规格名 / 尺码名，下单时客户在卡片上切换。
    ========================================================== */
 var HEADER_MAP = {
-  "编号":"code",   "商品编号":"code",
+  "编号":"code",    "商品编号":"code",
   "分类":"category","商品分类":"category",
-  "图片":"img",    "图片文件":"img",  "图片路径":"img", "图片名":"img", "图片文件名":"img",
-  "名称":"name",   "商品名称":"name", "品名":"name",
-  "规格":"spec",   "型号":"spec",     "规格型号":"spec",
-  "简介":"desc",   "商品简介":"desc", "说明":"desc",    "描述":"desc",
-  "参考价":"price","价格":"price",    "单价":"price",   "报价":"price",
+  "图片":"img",     "图片文件":"img",  "图片路径":"img", "图片名":"img", "图片文件名":"img",
+  "名称":"name",    "商品名称":"name", "品名":"name",
+  "规格":"spec",    "型号":"spec",     "规格型号":"spec",
+  "款式":"variant", "颜色":"variant",  "颜色款式":"variant", "尺码":"variant",
+  "尺寸":"variant", "子款":"variant",  "款式规格":"variant", "选项":"variant",
+  "简介":"desc",    "商品简介":"desc", "说明":"desc",    "描述":"desc",
+  "参考价":"price", "价格":"price",    "单价":"price",   "报价":"price",
   "单位":"unit",
   "原价":"oldPrice","划线价":"oldPrice",
-  "角标":"tag",    "标签":"tag",      "角标文字":"tag"
+  "角标":"tag",     "标签":"tag",      "角标文字":"tag"
 };
 </script>
 
 <div class="hero">
   <h1 id="shopTitle">商城系统</h1>
-  <p id="shopSlogan">品质商品 · 实时报价 · 点击图片可放大查看</p>
+  <p id="shopSlogan">品质商品 · 实时报价 · 同款可换颜色 / 规格 / 尺码</p>
 </div>
 
 <div class="notice load" id="notice"></div>
@@ -449,7 +472,7 @@ var HEADER_MAP = {
   <!-- 右侧内容 -->
   <main class="content">
     <div class="toolbar">
-      <input id="searchBox" type="text" placeholder="输入编号、名称或规格搜索商品…">
+      <input id="searchBox" type="text" placeholder="输入编号、名称、款式或规格搜索商品…">
     </div>
 
     <section class="section" id="sec-promo">
@@ -593,7 +616,7 @@ function toNum(v){
 }
 function money(n){ return n.toFixed(2); }
 
-/* ---------- 图片单元格 -> 图片数组（一个商品编号可挂多张图） ----------
+/* ---------- 图片单元格 -> 图片数组（同一款式也可挂多张图） ----------
    分隔符可用：英文分号 ; 、中文分号 ；、竖线 | ｜、顿号 、或换行；
    若整格用双引号包住、内部用英文逗号，也照常拆开。
    ---------- */
@@ -617,8 +640,8 @@ function normalizeImg(path){
   return (path.indexOf('/') === -1) ? 'images/' + path : path;
 }
 
-/* ---------- CSV 行 -> 商品数组（按表头名称对号入座，列顺序可随意调） ---------- */
-function rowsToProducts(rows){
+/* ---------- CSV 行 -> 款式行（每一行 = 一个款式 / 一个 SKU） ---------- */
+function rowsToSkus(rows){
   var headerIdx = -1, i;
   for (i = 0; i < rows.length; i++){
     var hasText = false;
@@ -631,7 +654,7 @@ function rowsToProducts(rows){
   var mapping = headers.map(function(h){ return HEADER_MAP[h] || ''; });
   var hit = mapping.filter(function(x){ return x; }).length;
   if (hit === 0){
-    throw new Error('表头没认出来。第一行请写成：编号,分类,图片文件,商品名称,规格,简介,参考价,单位,原价,角标');
+    throw new Error('表头没认出来。第一行请写成：编号,分类,图片文件,商品名称,规格,款式,简介,参考价,单位,原价,角标');
   }
 
   var list = [];
@@ -640,40 +663,67 @@ function rowsToProducts(rows){
     for (var j = 0; j < cells.length; j++){ if (String(cells[j]).trim() !== ''){ blank = false; break; } }
     if (blank) continue;
 
-    var p = { code:'', category:'', img:'', name:'', spec:'', desc:'', price:'', unit:'', oldPrice:'', tag:'' };
+    var s = { code:'', category:'', img:'', name:'', spec:'', variant:'', desc:'', price:'', unit:'', oldPrice:'', tag:'' };
     for (var c = 0; c < mapping.length; c++){
       if (!mapping[c]) continue;
-      p[mapping[c]] = String(cells[c] === undefined ? '' : cells[c]).trim();
+      s[mapping[c]] = String(cells[c] === undefined ? '' : cells[c]).trim();
     }
-    if (!p.name && !p.code) continue;
+    if (!s.name && !s.code) continue;
 
-    /* 图片列：支持一个商品编号挂多张图，拆成 p.imgs 数组；p.img 保留第一张（购物车 / 订单链接沿用） */
-    p.imgs = splitImgCell(p.img).map(normalizeImg);
-    p.img = p.imgs[0] || '';
+    /* 图片列：一个款式可挂多张图，拆成 s.imgs 数组；s.img 保留第一张（卡片封面 / 订单链接沿用） */
+    s.imgs = splitImgCell(s.img).map(normalizeImg);
+    s.img = s.imgs[0] || '';
 
-    var pv = toNum(p.price), ov = toNum(p.oldPrice);
-    p.price = (pv === null) ? '' : money(pv);
-    p.oldPrice = (ov === null) ? '' : money(ov);
-    if (!p.unit) p.unit = '件';
+    var pv = toNum(s.price), ov = toNum(s.oldPrice);
+    s.price = (pv === null) ? '' : money(pv);
+    s.oldPrice = (ov === null) ? '' : money(ov);
+    if (!s.unit) s.unit = '件';
 
-    list.push(p);
+    list.push(s);
   }
   return list;
 }
 
-/* ---------- 分区判定 ---------- */
-function isPromo(p){ return !!p.oldPrice; }
-function isHot(p){ return p.tag && (p.tag.indexOf('热销') > -1 || p.tag.indexOf('爆款') > -1); }
+/* ---------- 款式行 -> 商品组：同一个「商品编号」的多个款式合成一张卡片 ---------- */
+function groupProducts(skus){
+  var groups = [], map = {};
+  skus.forEach(function(s, idx){
+    var gk = s.code ? ('c:' + s.code) : ('n:' + idx);
+    var g = map[gk];
+    if (!g){
+      g = { key:gk, code:s.code, category:'', desc:'', unit:'', skus:[] };
+      map[gk] = g;
+      groups.push(g);
+    }
+    if (!g.category && s.category) g.category = s.category;
+    if (!g.desc && s.desc) g.desc = s.desc;
+    if (!g.unit && s.unit) g.unit = s.unit;
+    g.skus.push(s);
+  });
+  return groups;
+}
+
+/* ---------- 款式标签：优先用「款式」列，没填就用规格兜底 ---------- */
+function variantLabel(s, i){
+  return s.variant || s.spec || ('款式' + (i + 1));
+}
+function hasOldPrice(s){ return !!s.oldPrice; }
+function hasHotTag(s){ return !!(s.tag && (s.tag.indexOf('热销') > -1 || s.tag.indexOf('爆款') > -1)); }
+/* 分区判定：组内任一款带原价 / 角标即进对应专区 */
+function groupIsPromo(g){ return (g.skus || []).some(hasOldPrice); }
+function groupIsHot(g){ return (g.skus || []).some(hasHotTag); }
 
 /* ==========================================================
    下单相关：购物车 / 订单弹层 / 导出 Excel
    ========================================================== */
 var CART_KEY = 'productOrderCart_v1';
-var cart = [];          /* [{key,code,name,spec,price,unit,qty}] */
-var PRODUCTS = [];      /* 当前已加载的商品 */
+var cart = [];              /* [{key,code,name,spec,variant,price,unit,qty,img}] */
+var PRODUCTS = [];          /* 当前已加载的商品组 */
+var VARIANT_STATE = {};     /* 商品编号 -> 当前选中的款式下标（保证同一商品各区块卡片同步） */
+var CARD_REFS = [];         /* 已渲染的卡片实例，用于款式切换后同步刷新 */
 
-function keyOf(p){ return p.code ? ('c:' + p.code) : ('n:' + p.name + '|' + p.spec); }
-function priceNum(p){ var n = toNum(p.price); return n === null ? 0 : n; }
+function skuKey(s){ return (s.code || ('n:' + s.name)) + '#' + (s.variant || s.spec || ''); }
+function priceNum(s){ var n = toNum(s.price); return n === null ? 0 : n; }
 
 function saveCart(){
   try { sessionStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch(e){}
@@ -686,15 +736,16 @@ function loadCart(){
   if (!Array.isArray(cart)) cart = [];
 }
 
-function addToCart(p, n){
+function addToCart(s, n){
   n = n || 1;
-  var k = keyOf(p), found = null, i;
+  var k = skuKey(s), found = null, i;
   for (i = 0; i < cart.length; i++){ if (cart[i].key === k){ found = cart[i]; break; } }
   if (found){ found.qty += n; }
   else {
     cart.push({
-      key:k, code:p.code || '', name:p.name || '', spec:p.spec || '',
-      price:priceNum(p), unit:p.unit || '件', qty:n, img:p.img || ''
+      key:k, code:s.code || '', name:s.name || '', spec:s.spec || '', variant:s.variant || '',
+      price:priceNum(s), unit:s.unit || '件', qty:n,
+      img:(s.imgs && s.imgs[0]) || s.img || ''
     });
   }
   saveCart(); syncAll();
@@ -744,15 +795,34 @@ function syncAll(){
   renderOrderList();
 }
 
-/* ---------- 按订单项在当前商品数据里找到对应商品（用于详情展示） ---------- */
-function findProduct(it){
+/* ---------- 按订单项在当前数据里找到所属商品组 / 具体款式 ---------- */
+function findGroup(it){
   if (!it) return null;
-  var byKey = null, i;
-  for (i = 0; i < PRODUCTS.length; i++){
-    if (it.code && PRODUCTS[i].code === it.code) return PRODUCTS[i];
-    if (!byKey && keyOf(PRODUCTS[i]) === it.key) byKey = PRODUCTS[i];
+  for (var i = 0; i < PRODUCTS.length; i++){
+    var g = PRODUCTS[i];
+    if (it.code && g.code === it.code) return g;
+    var skus = g.skus || [];
+    for (var j = 0; j < skus.length; j++){ if (skuKey(skus[j]) === it.key) return g; }
   }
-  return byKey;
+  return null;
+}
+function findSku(it){
+  if (!it) return null;
+  var i, j;
+  for (i = 0; i < PRODUCTS.length; i++){
+    var skus = PRODUCTS[i].skus || [];
+    for (j = 0; j < skus.length; j++){ if (skuKey(skus[j]) === it.key) return skus[j]; }
+  }
+  for (i = 0; i < PRODUCTS.length; i++){
+    if (it.code && PRODUCTS[i].code === it.code){
+      var list = PRODUCTS[i].skus || [];
+      for (j = 0; j < list.length; j++){
+        if ((list[j].variant || '') === (it.variant || '')) return list[j];
+      }
+      if (list[0]) return list[0];
+    }
+  }
+  return null;
 }
 
 /* ==========================================================
@@ -878,7 +948,7 @@ function closeLightbox(){
 function lbPrev(){ showLb(LB.idx - 1); }
 function lbNext(){ showLb(LB.idx + 1); }
 
-/* ---------- 商品详情弹层：图片 + 参数 ---------- */
+/* ---------- 商品详情弹层：图片 + 参数（显示客户实际选中的那一款） ---------- */
 function detailRow(box, k, v, strong){
   if (v === undefined || v === null || v === '') return;
   var row = document.createElement('div');
@@ -892,21 +962,23 @@ function detailRow(box, k, v, strong){
   box.appendChild(row);
 }
 function openDetail(it){
-  var p = findProduct(it);
+  var g = findGroup(it);
+  var s = findSku(it);
   var box = document.getElementById('detailBody');
   box.innerHTML = '';
 
-  var name = (p && p.name) || it.name || '';
-  var code = (p && p.code) || it.code || '';
-  var unit = (p && p.unit) || it.unit || '件';
-  var img  = (p && p.img) || it.img || '';
+  var code = (s && s.code) || it.code || '';
+  var name = (s && s.name) || it.name || '';
+  var unit = (s && s.unit) || it.unit || '件';
+  var variant = (s && s.variant) || it.variant || '';
+  var spec = (s && s.spec) || it.spec || '';
   var priceTxt;
-  if (p && p.price) priceTxt = '¥' + p.price + ' / ' + unit;
+  if (s && s.price) priceTxt = '¥' + s.price + ' / ' + unit;
   else if (it.price) priceTxt = '¥' + money(it.price) + ' / ' + unit;
   else priceTxt = '面议';
 
   /* 图片：缩略图条 + 主图，可左右翻页，点主图全屏看大图 */
-  var imgs = (p && p.imgs && p.imgs.length) ? p.imgs : (img ? [img] : []);
+  var imgs = (s && s.imgs && s.imgs.length) ? s.imgs : (it.img ? [it.img] : []);
   box.appendChild(buildGallery(imgs, name, code));
 
   var hl = document.createElement('div');
@@ -923,16 +995,17 @@ function openDetail(it){
 
   var params = document.createElement('div');
   params.className = 'param';
-  detailRow(params, '规格', (p && p.spec) || it.spec || '');
-  detailRow(params, '分类', p ? p.category : '');
-  detailRow(params, '简介', p ? p.desc : '');
+  detailRow(params, '款式', variant);
+  detailRow(params, '规格', spec);
+  detailRow(params, '分类', s ? (g ? g.category : '') : '');
+  detailRow(params, '简介', s ? (s.desc || (g ? g.desc : '')) : '');
   detailRow(params, '参考价', priceTxt, true);
-  detailRow(params, '原价', p ? (p.oldPrice ? '¥' + p.oldPrice : '') : '');
-  detailRow(params, '角标', p ? p.tag : '');
+  detailRow(params, '原价', s ? (s.oldPrice ? '¥' + s.oldPrice : '') : '');
+  detailRow(params, '角标', s ? s.tag : '');
   detailRow(params, '本次下单', it.qty + ' ' + unit);
   box.appendChild(params);
 
-  if (!p){
+  if (!s){
     var w = document.createElement('div');
     w.className = 'detail-warn';
     w.textContent = '该商品当前不在展示目录中（可能已下架或改名），以上为下单时记录的信息，请与客服确认。';
@@ -970,16 +1043,23 @@ function renderOrderList(){
     nmLink.onkeydown = function(e){
       if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDetail(it); }
     };
+    nm.appendChild(nmLink);
+    if (it.variant){
+      var vb = document.createElement('span');
+      vb.className = 'oi-variant';
+      vb.textContent = it.variant;
+      nm.appendChild(vb);
+    }
     var nmTag = document.createElement('span');
     nmTag.className = 'oi-view';
     nmTag.textContent = '图片 / 参数';
     nmTag.onclick = function(){ openDetail(it); };
-    nm.appendChild(nmLink);
     nm.appendChild(nmTag);
     var sub = document.createElement('div');
     sub.className = 'oi-sub';
-    sub.textContent = (it.code ? '编号 ' + it.code + '　' : '') + (it.spec || '')
-      + '　单价 ¥' + money(it.price) + '/' + it.unit;
+    sub.textContent = (it.code ? '编号 ' + it.code + '　' : '')
+      + (it.variant ? '款式 ' + it.variant + '　' : '')
+      + (it.spec || '') + '　单价 ¥' + money(it.price) + '/' + it.unit;
     main.appendChild(nm);
     main.appendChild(sub);
 
@@ -1183,7 +1263,7 @@ var XLSX_GEN = (function(){
   return { build: build };
 })();
 
-/* ---------- 把订单拼成 Excel 的行 ---------- */
+/* ---------- 把订单拼成 Excel 的行（含「款式」列，客户选了哪一款一目了然） ---------- */
 function buildOrderRows(opt){
   opt = opt || {};
   var now = opt.time || nowStamp();
@@ -1196,16 +1276,16 @@ function buildOrderRows(opt){
   rows.push(['联系电话', c.phone || '（未填写）']);
   rows.push(['备注', c.note || '']);
   rows.push([]);
-  rows.push(['商品编号','商品名称','规格','单价(元)','数量','单位','小计(元)']);
+  rows.push(['商品编号','商品名称','款式','规格','单价(元)','数量','单位','小计(元)']);
   var totalQty = 0, totalMoney = 0;
   items.forEach(function(it){
     var sub = it.qty * it.price;
     totalQty += it.qty; totalMoney += sub;
-    rows.push([it.code || '', it.name || '', it.spec || '',
+    rows.push([it.code || '', it.name || '', it.variant || '', it.spec || '',
       { v: it.price, t:'n' }, { v: it.qty, t:'n' }, it.unit || '件', { v: sub, t:'n' }]);
   });
   rows.push([]);
-  rows.push(['合计', '', '', '', { v: totalQty, t:'n' }, '件', { v: totalMoney, t:'n' }]);
+  rows.push(['合计', '', '', '', '', { v: totalQty, t:'n' }, '件', { v: totalMoney, t:'n' }]);
   return rows;
 }
 
@@ -1231,7 +1311,7 @@ function exportExcel(){
     var buf = XLSX_GEN.build({
       sheetName: '商品订单',
       rows: rows,
-      colWidths: [14, 30, 24, 11, 8, 8, 12]
+      colWidths: [14, 30, 14, 22, 11, 8, 8, 12]
     });
     var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     downloadBlob(blob, '商品订单_' + fileStamp() + '.xlsx');
@@ -1257,7 +1337,7 @@ function orderText(opt){
   items.forEach(function(it){
     var sub = it.qty * it.price;
     totalQty += it.qty; totalMoney += sub;
-    lines.push(it.name + (it.spec ? '（' + it.spec + '）' : ''));
+    lines.push(it.name + (it.variant ? '（款式：' + it.variant + '）' : '') + (it.spec ? '（' + it.spec + '）' : ''));
     lines.push('    ' + (it.code ? it.code + '　' : '') + '¥' + money(it.price) + '/' + (it.unit || '件')
       + ' × ' + it.qty + ' = ¥' + money(sub));
   });
@@ -1300,7 +1380,7 @@ function makeOrderLink(){
   var c = custInfo();
   var payload = {
     n: c.name, p: c.phone, r: c.note, t: nowStamp(),
-    i: cart.map(function(it){ return { k: it.key, c: it.code, m: it.name, s: it.spec, u: it.unit, v: it.price, q: it.qty, g: it.img || '' }; })
+    i: cart.map(function(it){ return { k: it.key, c: it.code, m: it.name, s: it.spec, d: it.variant || '', u: it.unit, v: it.price, q: it.qty, g: it.img || '' }; })
   };
   var hash = encOrder(payload);
   if (!hash) return '';
@@ -1387,98 +1467,165 @@ function refreshRememberTip(){
   el.addEventListener('change', function(){ persistCustField(id, el.value); });
 });
 
-/* ---------- 生成一张商品卡片 ---------- */
-function buildCard(p){
+/* ==========================================================
+   商品卡片：一个商品编号一张卡，卡上可切换颜色 / 规格 / 尺码
+   ========================================================== */
+function buildCard(g){
+  var key = g.key;
+  var skus = g.skus || [];
+  var cur = (typeof VARIANT_STATE[key] === 'number' && VARIANT_STATE[key] < skus.length) ? VARIANT_STATE[key] : 0;
+
   var card = document.createElement('div');
   card.className = 'card';
-  card._cat = p.category || '其他';
-  card._text = (p.code + p.name + p.spec + (p.desc || '') + (p.category || '')).toLowerCase();
+  card._cat = g.category || '其他';
+  card._text = (g.code + ' ' + skus.map(function(s){
+    return [s.name, s.spec, s.variant, s.code].join(' ');
+  }).join(' ') + ' ' + (g.desc || '') + ' ' + (g.category || '')).toLowerCase();
 
+  /* 封面图 + 图数角标 */
   var wrap = document.createElement('div');
   wrap.className = 'thumb-wrap';
-
   var img = document.createElement('img');
   img.className = 'thumb';
-  img.alt = p.name;
-  var cardImgs = (p.imgs && p.imgs.length) ? p.imgs : (p.img ? [p.img] : []);
-  var firstImg = cardImgs[0] || '';
-  if (firstImg){
-    img.src = firstImg;
-    img.onerror = function(){ this.onerror = null; this.src = placeholder(p.code || '商品'); };
-  } else {
-    img.src = placeholder(p.code || '商品');
+  var imgCount = null;
+  if (skus.length > 1 || (skus[0] && skus[0].imgs && skus[0].imgs.length > 1)){
+    imgCount = document.createElement('span');
+    imgCount.className = 'img-count';
   }
-  img.onclick = function(){ openLightbox(cardImgs, 0, (p.code ? p.code + ' ｜ ' : '') + p.name); };
+  var tagEl = document.createElement('span');
+  tagEl.className = 'tag';
+  tagEl.style.display = 'none';
+  img.onclick = function(){
+    var s = skus[cur] || {};
+    var list = (s.imgs && s.imgs.length) ? s.imgs : (s.img ? [s.img] : []);
+    openLightbox(list, 0, (g.code ? g.code + ' ｜ ' : '') + (s.name || ''));
+  };
   wrap.appendChild(img);
-
-  if (cardImgs.length > 1){
-    var cnt = document.createElement('span');
-    cnt.className = 'img-count';
-    cnt.textContent = '共 ' + cardImgs.length + ' 图';
-    wrap.appendChild(cnt);
-  }
-
-  if (p.tag){
-    var t = document.createElement('span');
-    t.className = 'tag' + (isPromo(p) ? ' promo' : '');
-    t.textContent = p.tag;
-    wrap.appendChild(t);
-  }
+  wrap.appendChild(tagEl);
+  if (imgCount) wrap.appendChild(imgCount);
 
   var body = document.createElement('div');
   body.className = 'body';
 
-  if (p.code){
-    var code = document.createElement('div');
-    code.className = 'code';
-    code.textContent = '商品编号：' + p.code;
-    body.appendChild(code);
+  /* 商品编号 + 共几款 */
+  if (g.code){
+    var codeEl = document.createElement('div');
+    codeEl.className = 'code';
+    codeEl.textContent = '商品编号：' + g.code;
+    if (skus.length > 1){
+      var multi = document.createElement('span');
+      multi.className = 'card-multi';
+      multi.textContent = '共 ' + skus.length + ' 款可选';
+      codeEl.appendChild(multi);
+    }
+    body.appendChild(codeEl);
   }
 
-  var name = document.createElement('div');
-  name.className = 'name';
-  name.textContent = p.name;
-  body.appendChild(name);
-
-  if (p.spec){
-    var spec = document.createElement('span');
-    spec.className = 'spec';
-    spec.textContent = p.spec;
-    body.appendChild(spec);
+  /* 款式选择按钮组（只有一款时不显示） */
+  var vbox = null, vbtns = [];
+  if (skus.length > 1){
+    vbox = document.createElement('div');
+    vbox.className = 'variants';
+    var vlabel = document.createElement('span');
+    vlabel.className = 'v-label';
+    vlabel.textContent = '选款式：';
+    vbox.appendChild(vlabel);
+    skus.forEach(function(s, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'variant-btn';
+      b.textContent = variantLabel(s, i);
+      b.onclick = function(){ setVariant(key, i); };
+      vbox.appendChild(b);
+      vbtns.push(b);
+    });
+    body.appendChild(vbox);
   }
 
-  if (p.desc){
-    var d = document.createElement('div');
-    d.className = 'desc';
-    d.textContent = p.desc;
-    body.appendChild(d);
-  }
+  var nameEl = document.createElement('div');
+  nameEl.className = 'name';
+  body.appendChild(nameEl);
+
+  var specEl = document.createElement('span');
+  specEl.className = 'spec';
+  body.appendChild(specEl);
+
+  var descEl = document.createElement('div');
+  descEl.className = 'desc';
+  body.appendChild(descEl);
 
   var priceRow = document.createElement('div');
   priceRow.className = 'price-row';
-  priceRow.innerHTML =
-      '<span class="price-label">参考价</span>'
-    + (p.price
-        ? '<span class="price">¥' + p.price + '<small>/' + p.unit + '</small></span>'
-        : '<span class="price">面议</span>')
-    + (p.oldPrice ? '<span class="old">¥' + p.oldPrice + '</span>' : '');
   body.appendChild(priceRow);
 
-  /* 加入订单按钮 */
   var actRow = document.createElement('div');
   actRow.className = 'act-row';
   var addBtn = document.createElement('button');
   addBtn.type = 'button';
   addBtn.className = 'add-btn';
-  addBtn.textContent = '＋ 加入订单';
-  addBtn.setAttribute('data-key', keyOf(p));
-  addBtn.onclick = function(){ addToCart(p, 1); };
+  addBtn.onclick = function(){ addToCart(skus[cur], 1); };
   actRow.appendChild(addBtn);
   body.appendChild(actRow);
 
   card.appendChild(wrap);
   card.appendChild(body);
+
+  function paint(){
+    var s = skus[cur] || {};
+    var list = (s.imgs && s.imgs.length) ? s.imgs : (s.img ? [s.img] : []);
+    if (list[0]){ img.src = list[0]; img.onerror = function(){ this.onerror = null; this.src = placeholder(g.code || '商品'); }; }
+    else { img.src = placeholder(g.code || '商品'); }
+
+    if (imgCount){
+      if (list.length > 1){ imgCount.style.display = ''; imgCount.textContent = '共 ' + list.length + ' 图'; }
+      else { imgCount.style.display = 'none'; }
+    }
+
+    if (s.tag){ tagEl.style.display = ''; tagEl.textContent = s.tag; tagEl.className = 'tag' + (s.oldPrice ? ' promo' : ''); }
+    else { tagEl.style.display = 'none'; }
+
+    nameEl.textContent = s.name || g.code || '商品';
+    specEl.textContent = s.spec || '';
+    specEl.style.display = s.spec ? '' : 'none';
+    descEl.textContent = s.desc || g.desc || '';
+    descEl.style.display = (s.desc || g.desc) ? '' : 'none';
+
+    var unit = s.unit || g.unit || '件';
+    priceRow.innerHTML =
+        '<span class="price-label">参考价</span>'
+      + (s.price
+          ? '<span class="price">¥' + s.price + '<small>/' + unit + '</small></span>'
+          : '<span class="price">面议</span>')
+      + (s.oldPrice ? '<span class="old">¥' + s.oldPrice + '</span>' : '');
+
+    for (var i = 0; i < vbtns.length; i++)
+      vbtns[i].className = 'variant-btn' + (i === cur ? ' active' : '');
+
+    addBtn.setAttribute('data-key', skuKey(s));
+    refreshAddButtons();
+  }
+
+  /* 每一款的搜索文本：搜到某一款时，卡片自动切到那一款 */
+  card._skuTexts = skus.map(function(s){
+    return [s.name, s.spec, s.variant, s.code, s.desc || g.desc, g.category].join(' ').toLowerCase();
+  });
+  card._pickForKw = function(kw){
+    if (skus.length < 2) return;
+    if ((card._skuTexts[cur] || '').indexOf(kw) > -1) return;   /* 当前款本来就匹配，不用切 */
+    for (var i = 0; i < card._skuTexts.length; i++){
+      if (card._skuTexts[i].indexOf(kw) > -1){ setVariant(key, i); return; }
+    }
+  };
+
+  CARD_REFS.push({ key: key, node: addBtn, repaint: function(){ cur = VARIANT_STATE[key]; paint(); } });
+  paint();
   return card;
+}
+
+/* ---------- 切换某商品的款式：同一商品的各区块卡片一起刷新 ---------- */
+function setVariant(key, idx){
+  VARIANT_STATE[key] = idx;
+  CARD_REFS.forEach(function(c){ if (c.key === key) c.repaint(); });
 }
 
 /* ---------- 组装左侧分类导航 ---------- */
@@ -1526,10 +1673,10 @@ function buildSidebar(products){
   sidebar.appendChild(btnPromo);
   sidebar.appendChild(btnHot);
 
-  /* 从 CSV 的“分类”列自动收集分类及数量 */
+  /* 从 CSV 的“分类”列自动收集分类及数量（按商品编号计数） */
   var catMap = {};
-  products.forEach(function(p){
-    var c = p.category || '其他';
+  products.forEach(function(g){
+    var c = g.category || '其他';
     catMap[c] = (catMap[c] || 0) + 1;
   });
   var categories = Object.keys(catMap);
@@ -1571,10 +1718,10 @@ function render(products){
   var gridHot   = document.getElementById('grid-hot');
   var gridAll   = document.getElementById('grid-all');
 
-  products.forEach(function(p){
-    if (isPromo(p)) gridPromo.appendChild(buildCard(p));
-    if (isHot(p))   gridHot.appendChild(buildCard(p));
-    gridAll.appendChild(buildCard(p));
+  products.forEach(function(g){
+    if (groupIsPromo(g)) gridPromo.appendChild(buildCard(g));
+    if (groupIsHot(g))   gridHot.appendChild(buildCard(g));
+    gridAll.appendChild(buildCard(g));
   });
 
   buildSidebar(products);
@@ -1584,14 +1731,16 @@ function render(products){
   if (!gridAll.children.length)   gridAll.innerHTML   = '<div class="empty">CSV 里还没有商品数据</div>';
 }
 
-/* ---------- 搜索：按编号、名称、规格、简介、分类过滤 ---------- */
+/* ---------- 搜索：按编号、名称、款式、规格、简介、分类过滤；命中某款式时自动切到该款 ---------- */
 document.getElementById('searchBox').addEventListener('input', function(){
   var kw = this.value.trim().toLowerCase();
   var activeCat = document.getElementById('grid-all').dataset.cat;
   document.querySelectorAll('.card').forEach(function(c){
     var inGrid = (c.parentNode && c.parentNode.id === 'grid-all');
     var catOk = (!inGrid || !activeCat || c._cat === activeCat);
-    c.style.display = (catOk && (!kw || c._text.indexOf(kw) > -1)) ? '' : 'none';
+    var hit = (!kw || c._text.indexOf(kw) > -1);
+    c.style.display = (catOk && hit) ? '' : 'none';
+    if (hit && kw && c._pickForKw) c._pickForKw(kw);
   });
 });
 
@@ -1603,7 +1752,7 @@ function showNotice(cls, html){
   n.style.display = 'block';
 }
 
-/* ---------- 从订单链接打开：还原订单 ---------- */
+/* ---------- 从订单链接打开：还原订单（含客户选中的款式） ---------- */
 function restoreFromHash(){
   var m = location.hash.match(/order=([A-Za-z0-9+/=]+)/);
   if (!m) return false;
@@ -1612,8 +1761,8 @@ function restoreFromHash(){
 
   cart = data.i.map(function(x){
     return { key: x.k || ('n:' + x.m), code: x.c || '', name: x.m || '',
-      spec: x.s || '', unit: x.u || '件', price: Number(x.v) || 0, qty: Number(x.q) || 1,
-      img: x.g || '' };
+      spec: x.s || '', variant: x.d || '', unit: x.u || '件',
+      price: Number(x.v) || 0, qty: Number(x.q) || 1, img: x.g || '' };
   });
   saveCart();
   document.getElementById('custName').value = data.n || '';
@@ -1656,12 +1805,12 @@ function restoreFromHash(){
       return res.text();
     })
     .then(function(text){
-      PRODUCTS = rowsToProducts(parseCSV(text));
+      PRODUCTS = groupProducts(rowsToSkus(parseCSV(text)));
       document.getElementById('notice').style.display = 'none';
       render(PRODUCTS);
       refreshAddButtons();
       if (!PRODUCTS.length){
-        showNotice('err', '<b>没有读到商品</b>请检查 ' + CSV_FILE + ' 是否为空，第一行表头是否为：编号,分类,图片文件,商品名称,规格,简介,参考价,单位,原价,角标');
+        showNotice('err', '<b>没有读到商品</b>请检查 ' + CSV_FILE + ' 是否为空，第一行表头是否为：编号,分类,图片文件,商品名称,规格,款式,简介,参考价,单位,原价,角标');
       }
       restoreFromHash();
     })
