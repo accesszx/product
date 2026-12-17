@@ -1391,6 +1391,7 @@ function refreshRememberTip(){
 function buildCard(p){
   var card = document.createElement('div');
   card.className = 'card';
+  card._cat = p.category || '其他';
   card._text = (p.code + p.name + p.spec + (p.desc || '') + (p.category || '')).toLowerCase();
 
   var wrap = document.createElement('div');
@@ -1487,8 +1488,14 @@ function buildSidebar(products){
   var secHot   = document.getElementById('sec-hot');
   var secAll   = document.getElementById('sec-all');
   var allTitle = document.getElementById('allTitle');
-  var allCards = [];
+  var gridAll  = document.getElementById('grid-all');
   var activeBtn = null;
+
+  /* 每次点击都实时取当前卡片（卡片在侧栏之后才渲染，不能在闭包里缓存空列表） */
+  function allCards(){ return Array.prototype.slice.call(gridAll.children); }
+  function showAllCards(){
+    allCards().forEach(function(c){ c.style.display = ''; });
+  }
 
   function setActive(btn){
     if (activeBtn) activeBtn.classList.remove('active');
@@ -1505,7 +1512,8 @@ function buildSidebar(products){
       secHot.style.display = '';
       secAll.style.display = '';
       allTitle.textContent = '全部商品';
-      allCards.forEach(function(c){ c.style.display = ''; });
+      delete gridAll.dataset.cat;
+      showAllCards();
       document.getElementById(target).scrollIntoView({behavior:'smooth', block:'start'});
     };
     return b;
@@ -1545,8 +1553,9 @@ function buildSidebar(products){
         secHot.style.display = 'none';
         secAll.style.display = '';
         allTitle.textContent = cat;
-        allCards.forEach(function(c){
-          c.style.display = (c._text.indexOf(cat.toLowerCase()) > -1) ? '' : 'none';
+        gridAll.dataset.cat = cat;
+        allCards().forEach(function(c){
+          c.style.display = (c._cat === cat) ? '' : 'none';
         });
         secAll.scrollIntoView({behavior:'smooth', block:'start'});
       };
@@ -1554,8 +1563,6 @@ function buildSidebar(products){
     });
   }
   setActive(btnAll);
-
-  return { secPromo:secPromo, secHot:secHot, allCards:allCards };
 }
 
 /* ---------- 渲染全部商品 ---------- */
@@ -1570,8 +1577,7 @@ function render(products){
     gridAll.appendChild(buildCard(p));
   });
 
-  var refs = buildSidebar(products);
-  refs.allCards = Array.prototype.slice.call(gridAll.children);
+  buildSidebar(products);
 
   if (!gridPromo.children.length) gridPromo.innerHTML = '<div class="empty">暂无促销商品（在 CSV 的“原价”列填数字即可进入本区）</div>';
   if (!gridHot.children.length)   gridHot.innerHTML   = '<div class="empty">暂无爆款商品（在 CSV 的“角标”列写“热销”或“爆款”即可进入本区）</div>';
@@ -1581,8 +1587,11 @@ function render(products){
 /* ---------- 搜索：按编号、名称、规格、简介、分类过滤 ---------- */
 document.getElementById('searchBox').addEventListener('input', function(){
   var kw = this.value.trim().toLowerCase();
+  var activeCat = document.getElementById('grid-all').dataset.cat;
   document.querySelectorAll('.card').forEach(function(c){
-    c.style.display = (!kw || c._text.indexOf(kw) > -1) ? '' : 'none';
+    var inGrid = (c.parentNode && c.parentNode.id === 'grid-all');
+    var catOk = (!inGrid || !activeCat || c._cat === activeCat);
+    c.style.display = (catOk && (!kw || c._text.indexOf(kw) > -1)) ? '' : 'none';
   });
 });
 
